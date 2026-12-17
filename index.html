@@ -5,115 +5,43 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>E-Surat SMAN Jenggawah</title>
 
-  <!-- PWA Manifest & Ikon Aplikasi -->
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="icon.png">
   <link rel="apple-touch-icon" href="icon.png">
-
-  <!-- Pengaturan Tampilan Layar Penuh Mobile/Desktop -->
   <meta name="theme-color" content="#1e3a8a">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="E-Surat SMANJ">
 
   <style>
     * { box-sizing: border-box; }
     html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100vh;
-      height: 100dvh;
-      overflow: hidden;
-      background-color: #f1f5f9;
-      font-family: 'Segoe UI', system-ui, sans-serif;
+      margin: 0; padding: 0; width: 100%; height: 100vh; height: 100dvh;
+      overflow: hidden; background-color: #f1f5f9;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
     }
-    iframe {
-      width: 100%;
-      height: 100%;
-      border: none;
-      display: block;
-    }
-    #setupNotice {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: #0f172a;
-      color: #ffffff;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      text-align: center;
-      z-index: 9999;
-    }
-    #setupNotice .card {
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 14px;
-      padding: 24px;
-      max-width: 420px;
-    }
+    iframe { width: 100%; height: 100%; border: none; display: block; }
     #installBanner {
-      display: none;
-      position: fixed;
-      bottom: 16px;
-      right: 16px;
-      max-width: 380px;
-      background: #1e3a8a;
-      color: #ffffff;
-      padding: 12px 16px;
-      border-radius: 12px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      z-index: 9998;
+      display: none; position: fixed; bottom: 16px; right: 16px; max-width: 380px;
+      background: #1e3a8a; color: #fff; padding: 12px 16px; border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25); align-items: center;
+      justify-content: space-between; gap: 12px; z-index: 9998;
     }
     #installBanner .info { font-size: 0.85rem; line-height: 1.35; }
     #installBanner .actions { display: flex; gap: 6px; flex-shrink: 0; }
     #btnInstallApp {
-      background: #f59e0b;
-      color: #0f172a;
-      border: none;
-      padding: 7px 14px;
-      border-radius: 8px;
-      font-weight: 700;
-      font-size: 0.82rem;
-      cursor: pointer;
+      background: #f59e0b; color: #0f172a; border: none; padding: 7px 14px;
+      border-radius: 8px; font-weight: 700; font-size: 0.82rem; cursor: pointer;
     }
     #btnCloseInstall {
-      background: transparent;
-      color: #cbd5e1;
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-size: 0.82rem;
-      cursor: pointer;
+      background: transparent; color: #cbd5e1; border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 6px 10px; border-radius: 8px; font-size: 0.82rem; cursor: pointer;
     }
-    @media print {
-      #installBanner { display: none !important; }
-    }
+    @media print { #installBanner { display: none !important; } }
   </style>
 </head>
 <body>
-  <iframe
-    id="appFrame"
-    allow="fullscreen"
-    referrerpolicy="no-referrer-when-downgrade"
-    allowfullscreen>
-  </iframe>
+  <iframe id="appFrame" allow="fullscreen" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
 
-  <div id="setupNotice">
-    <div class="card">
-      <h3 style="margin:0 0 8px 0;">URL Apps Script Belum Diisi</h3>
-      <p style="margin:0; font-size:0.9rem; color:#cbd5e1;">
-        Edit file <code>index.html</code> di GitHub lalu ganti teks <code>PASTE_URL_EXEC_ESURAT_ANDA</code> dengan URL Web App (<code>/exec</code>) milik E-Surat SMAN Jenggawah.
-      </p>
-    </div>
-  </div>
-
-  <!-- Banner Instalasi Aplikasi (Hanya tampil saat membuka E-Surat, tidak saat verifikasi QR) -->
   <div id="installBanner">
     <div class="info">
       <strong>Pasang E-Surat SMAN Jenggawah</strong><br>
@@ -127,50 +55,30 @@
 
   <script>
     const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyOcF_iM6a5JWXf73S7I71pJ6jnoeo7o485SCwkLMMYBD3P3XsC7SS97rhO8iDwA9mFnA/exec";
-
-    const frame = document.getElementById("appFrame");
-    const params = new URLSearchParams(window.location.search);
-    const cekId = params.get("cek");
-
-    if (!WEB_APP_URL || WEB_APP_URL.includes("PASTE_")) {
-      frame.style.display = "none";
-      document.getElementById("setupNotice").style.display = "flex";
-    } else if (cekId) {
-      document.title = "Verifikasi Naskah Dinas - SMAN Jenggawah";
-      const sep = WEB_APP_URL.includes("?") ? "&" : "?";
-      frame.src = WEB_APP_URL + sep + "cek=" + encodeURIComponent(cekId);
-    } else {
-      frame.src = WEB_APP_URL;
-    }
+    document.getElementById("appFrame").src = WEB_APP_URL;
 
     if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      window.addEventListener("load", function() {
+        navigator.serviceWorker.register("./sw.js").catch(function() {});
       });
     }
 
     let deferredPrompt;
     const banner = document.getElementById("installBanner");
-    const btnInstall = document.getElementById("btnInstallApp");
-    const btnClose = document.getElementById("btnCloseInstall");
-
-    window.addEventListener("beforeinstallprompt", (e) => {
-      if (cekId) return;
+    window.addEventListener("beforeinstallprompt", function(e) {
       e.preventDefault();
       deferredPrompt = e;
       banner.style.display = "flex";
     });
-
-    btnInstall.addEventListener("click", async () => {
+    document.getElementById("btnInstallApp").addEventListener("click", async function() {
       if (!deferredPrompt) return;
       deferredPrompt.prompt();
-      const { outcome } = await deferredPrompt.userChoice;
-      if (outcome === "accepted") banner.style.display = "none";
+      const outcome = await deferredPrompt.userChoice;
+      if (outcome && outcome.outcome === "accepted") banner.style.display = "none";
       deferredPrompt = null;
     });
-
-    btnClose.addEventListener("click", () => { banner.style.display = "none"; });
-    window.addEventListener("appinstalled", () => { banner.style.display = "none"; });
+    document.getElementById("btnCloseInstall").addEventListener("click", function() { banner.style.display = "none"; });
+    window.addEventListener("appinstalled", function() { banner.style.display = "none"; });
   </script>
 </body>
 </html>
