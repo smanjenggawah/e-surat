@@ -20,38 +20,10 @@
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
     }
     iframe { width: 100%; height: 100%; border: none; display: block; }
-    #installBanner {
-      display: none; position: fixed; bottom: 16px; right: 16px; max-width: 380px;
-      background: #1e3a8a; color: #fff; padding: 12px 16px; border-radius: 12px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25); align-items: center;
-      justify-content: space-between; gap: 12px; z-index: 9998;
-    }
-    #installBanner .info { font-size: 0.85rem; line-height: 1.35; }
-    #installBanner .actions { display: flex; gap: 6px; flex-shrink: 0; }
-    #btnInstallApp {
-      background: #f59e0b; color: #0f172a; border: none; padding: 7px 14px;
-      border-radius: 8px; font-weight: 700; font-size: 0.82rem; cursor: pointer;
-    }
-    #btnCloseInstall {
-      background: transparent; color: #cbd5e1; border: 1px solid rgba(255, 255, 255, 0.35);
-      padding: 6px 10px; border-radius: 8px; font-size: 0.82rem; cursor: pointer;
-    }
-    @media print { #installBanner { display: none !important; } }
   </style>
 </head>
 <body>
   <iframe id="appFrame" allow="fullscreen" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
-
-  <div id="installBanner">
-    <div class="info">
-      <strong>Pasang E-Surat SMAN Jenggawah</strong><br>
-      Akses cepat langsung dari layar utama.
-    </div>
-    <div class="actions">
-      <button id="btnInstallApp">Instal</button>
-      <button id="btnCloseInstall" aria-label="Tutup">✕</button>
-    </div>
-  </div>
 
   <script>
     const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzMQ1E5YpXkGO8M01er0v7LZGpNG-R7AZ9mwITAlyFD403R8C6g67z8MKnYhnsSplvCOg/exec";
@@ -62,23 +34,6 @@
         navigator.serviceWorker.register("./sw.js").catch(function() {});
       });
     }
-
-    let deferredPrompt;
-    const banner = document.getElementById("installBanner");
-    window.addEventListener("beforeinstallprompt", function(e) {
-      e.preventDefault();
-      deferredPrompt = e;
-      banner.style.display = "flex";
-    });
-    document.getElementById("btnInstallApp").addEventListener("click", async function() {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      const outcome = await deferredPrompt.userChoice;
-      if (outcome && outcome.outcome === "accepted") banner.style.display = "none";
-      deferredPrompt = null;
-    });
-    document.getElementById("btnCloseInstall").addEventListener("click", function() { banner.style.display = "none"; });
-    window.addEventListener("appinstalled", function() { banner.style.display = "none"; });
   </script>
 </body>
 </html>
