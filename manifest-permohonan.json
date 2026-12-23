@@ -1,0 +1,26 @@
+{
+  "name": "Permohonan Surat Online - SMAN Jenggawah",
+  "short_name": "Surat SMANJ",
+  "description": "Layanan Permohonan Surat Online Tata Usaha SMA Negeri Jenggawah, Jember.",
+  "start_url": "./permohonan.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f1f5f9",
+  "theme_color": "#1e3a8a",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

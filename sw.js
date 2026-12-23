@@ -1,5 +1,5 @@
-const CACHE_NAME = 'esurat-smanjah-v2';
-const STATIC_ASSETS = ['./icon.png', './manifest.json'];
+const CACHE_NAME = 'esurat-smanjah-v4';
+const STATIC_ASSETS = ['./icon.png', './manifest.json', './manifest-permohonan.json'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -12,15 +12,19 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
 });
 
 self.addEventListener('fetch', (event) => {
   const url = event.request.url;
-  if (url.endsWith('/icon.png') || url.endsWith('/manifest.json')) {
+  if (
+    url.endsWith('/icon.png') ||
+    url.endsWith('/manifest.json') ||
+    url.endsWith('/manifest-permohonan.json')
+  ) {
     event.respondWith(
       caches.match(event.request).then((cached) => cached || fetch(event.request))
     );

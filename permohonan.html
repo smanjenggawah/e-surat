@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Permohonan Surat Online - SMAN Jenggawah</title>
+  <meta name="description" content="Layanan Permohonan Surat Online Tata Usaha SMA Negeri Jenggawah, Jember.">
+
+  <link rel="manifest" href="manifest-permohonan.json">
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png">
+  <meta name="theme-color" content="#1e3a8a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    #appFrame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      background: #f1f5f9;
+    }
+
+    /* Layar Muat Awal */
+    #loadingOverlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(160deg, #172554 0%, #1e3a8a 55%, #0f172a 100%);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      z-index: 9990;
+      transition: opacity 0.3s ease;
+    }
+    #loadingOverlay.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .logo-box {
+      width: 78px;
+      height: 78px;
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 8px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+    .logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .loading-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      margin: 0 0 4px;
+    }
+    .loading-sub {
+      font-size: 0.8rem;
+      color: #bfdbfe;
+      margin: 0 0 20px;
+    }
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border: 4px solid rgba(255, 255, 255, 0.25);
+      border-top-color: #fbbf24;
+      border-radius: 50%;
+      animation: spin 0.85s linear infinite;
+      margin-bottom: 16px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Fallback jika browser HP memblokir iframe lintas domain / konflik multi-akun Google */
+    #slowFallbackBox {
+      display: none;
+      max-width: 360px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-top: 8px;
+    }
+    #slowFallbackBox p {
+      margin: 0 0 10px;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      color: #e2e8f0;
+    }
+    .btn-direct {
+      display: inline-block;
+      background: #f59e0b;
+      color: #0f172a;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 9px 16px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+    .btn-direct:hover { background: #fbbf24; }
+
+    /* Kartu Error Konfigurasi */
+    #configErrorBox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #f1f5f9;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 9999;
+    }
+    .err-card {
+      max-width: 480px;
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid #fecaca;
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+      text-align: center;
+    }
+    .err-card h2 { margin: 0 0 8px; font-size: 1rem; color: #991b1b; }
+    .err-card p { margin: 0; font-size: 0.84rem; line-height: 1.5; color: #334155; }
+    .err-card code { background: #f1f5f9; padding: 2px 6px; border-radius: 5px; font-size: 0.78rem; }
+
+    /* Banner Install PWA */
+    #installBanner {
+      display: none;
+      position: fixed;
+      bottom: 14px;
+      right: 14px;
+      left: 14px;
+      max-width: 390px;
+      margin-left: auto;
+      background: #1e3a8a;
+      color: #ffffff;
+      padding: 12px 15px;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.28);
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 9995;
+    }
+    #installBanner .info { font-size: 0.82rem; line-height: 1.35; }
+    #installBanner .actions { display: flex; gap: 6px; flex-shrink: 0; }
+    #btnInstallApp {
+      background: #f59e0b;
+      color: #0f172a;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    #btnCloseInstall {
+      background: transparent;
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    /* Tombol kecil darurat jika iframe terblokir cookie di browser tertentu */
+    #floatingDirectLink {
+      display: none;
+      position: fixed;
+      bottom: 10px;
+      left: 10px;
+      background: rgba(15, 23, 42, 0.78);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.72rem;
+      padding: 6px 10px;
+      border-radius: 999px;
+      z-index: 9980;
+      backdrop-filter: blur(4px);
+    }
+    #floatingDirectLink:hover { background: #1e3a8a; }
+    @media print {
+      #installBanner, #floatingDirectLink, #loadingOverlay { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LAYAR LOADING AWAL -->
+  <div id="loadingOverlay">
+    <div class="logo-box">
+      <img
+        src="icon.png"
+        onerror="this.onerror=null; this.src='https://raw.githubusercontent.com/smanjenggawah/e-surat/main/icon.png';"
+        alt="Logo SMAN Jenggawah">
+    </div>
+    <h1 class="loading-title">PERMOHONAN SURAT ONLINE</h1>
+    <p class="loading-sub">Tata Usaha SMA Negeri Jenggawah</p>
+    <div class="spinner"></div>
+    <div id="slowFallbackBox">
+      <p>Formulir membutuhkan waktu lebih lama di browser Anda. Klik tombol di bawah untuk membuka formulir secara langsung:</p>
+      <a id="directOpenBtn" class="btn-direct" href="#" target="_top" rel="noopener">Buka Formulir Langsung</a>
+    </div>
+  </div>
+
+  <!-- PERINGATAN KONFIGURASI URL -->
+  <div id="configErrorBox">
+    <div class="err-card">
+      <h2>Konfigurasi URL Apps Script Belum Diisi</h2>
+      <p>
+        Buka file <code>permohonan.html</code> di repository GitHub, lalu ganti
+        <code>PASTE_URL_EXEC_ESURAT_ANDA</code> dengan URL produksi Google Apps Script Anda yang berakhiran <code>/exec</code>
+        (jangan diisi URL <code>smanegerijenggawah.sch.id</code>).
+      </p>
+    </div>
+  </div>
+
+  <!-- IFRAME UTAMA FORMULIR PERMOHONAN -->
+  <iframe
+    id="appFrame"
+    title="Formulir Permohonan Surat Online SMAN Jenggawah"
+    allow="fullscreen; clipboard-write"
+    referrerpolicy="no-referrer-when-downgrade"
+    allowfullscreen>
+  </iframe>
+
+  <!-- LINK DARURAT JIKA LAYAR BLANK KARENA BLOKIR COOKIE HP -->
+  <a id="floatingDirectLink" href="#" target="_top" rel="noopener">Tampilan bermasalah? Buka langsung</a>
+
+  <!-- BANNER INSTAL PWA -->
+  <div id="installBanner">
+    <div class="info">
+      <strong>Pasang Layanan Surat SMANJ</strong><br>
+      Ajukan surat lebih cepat dari layar utama HP.
+    </div>
+    <div class="actions">
+      <button id="btnInstallApp" type="button">Instal</button>
+      <button id="btnCloseInstall" type="button" aria-label="Tutup">✕</button>
+    </div>
+  </div>
+
+  <script>
+    // WAJIB diisi URL produksi Google Apps Script Anda yang berakhiran /exec (TANPA ?page=permohonan)
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzMQ1E5YpXkGO8M01er0v7LZGpNG-R7AZ9mwITAlyFD403R8C6g67z8MKnYhnsSplvCOg/exec";
+
+    const frame = document.getElementById("appFrame");
+    const overlay = document.getElementById("loadingOverlay");
+    const slowBox = document.getElementById("slowFallbackBox");
+    const directBtn = document.getElementById("directOpenBtn");
+    const floatLink = document.getElementById("floatingDirectLink");
+    const configErr = document.getElementById("configErrorBox");
+
+    function buildPermohonanUrl(baseUrl) {
+      const clean = String(baseUrl || "").trim();
+      if (!clean) return "";
+      const sep = clean.indexOf("?") === -1 ? "?" : "&";
+      return clean + sep + "page=permohonan";
+    }
+
+    const isInvalidUrl = !WEB_APP_URL ||
+      WEB_APP_URL.indexOf("PASTE_") !== -1 ||
+      WEB_APP_URL.indexOf("smanegerijenggawah.sch.id") !== -1 ||
+      WEB_APP_URL.indexOf("github.io") !== -1;
+
+    if (isInvalidUrl) {
+      overlay.style.display = "none";
+      configErr.style.display = "flex";
+    } else {
+      const targetUrl = buildPermohonanUrl(WEB_APP_URL);
+      directBtn.href = targetUrl;
+      floatLink.href = targetUrl;
+
+      let loaded = false;
+      const slowTimer = setTimeout(function() {
+        if (!loaded) {
+          slowBox.style.display = "block";
+        }
+      }, 6000);
+
+      frame.addEventListener("load", function() {
+        loaded = true;
+        clearTimeout(slowTimer);
+        overlay.classList.add("fade-out");
+        setTimeout(function() {
+          overlay.style.display = "none";
+        }, 320);
+      });
+
+      // Tampilkan link kecil setelah 9 detik sebagai bantuan jika iframe terblokir cookie di perangkat pemohon
+      setTimeout(function() {
+        floatLink.style.display = "inline-block";
+      }, 9000);
+
+      frame.src = targetUrl;
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function() {
+        navigator.serviceWorker.register("./sw.js").catch(function() {});
+      });
+    }
+
+    let deferredPrompt = null;
+    const banner = document.getElementById("installBanner");
+    window.addEventListener("beforeinstallprompt", function(e) {
+      e.preventDefault();
+      deferredPrompt = e;
+      banner.style.display = "flex";
+    });
+    document.getElementById("btnInstallApp").addEventListener("click", async function() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const outcome = await deferredPrompt.userChoice;
+      if (outcome && outcome.outcome === "accepted") banner.style.display = "none";
+      deferredPrompt = null;
+    });
+    document.getElementById("btnCloseInstall").addEventListener("click", function() {
+      banner.style.display = "none";
+    });
+    window.addEventListener("appinstalled", function() {
+      banner.style.display = "none";
+    });
+  </script>
+</body>
+</html>
