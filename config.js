@@ -4,7 +4,7 @@
  */
 window.ESURAT_CONFIG = {
   // GANTI dengan URL Web App Google Apps Script Anda (wajib berakhiran /exec)
-  API_URL: '',
+  API_URL: 'https://script.google.com/macros/s/AKfycbzMQ1E5YpXkGO8M01er0v7LZGpNG-R7AZ9mwITAlyFD403R8C6g67z8MKnYhnsSplvCOg/exec',
 
   // Kosongkan agar otomatis mengarah ke permohonan.html di domain/folder yang sama
   PUBLIC_PERMOHONAN_URL: '',
