@@ -3,348 +3,598 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Permohonan Surat Online - SMAN Jenggawah</title>
-  <meta name="description" content="Layanan Permohonan Surat Online Tata Usaha SMA Negeri Jenggawah, Jember.">
-
-  <link rel="manifest" href="manifest-permohonan.json">
-  <link rel="icon" type="image/png" href="icon.png">
-  <link rel="apple-touch-icon" href="icon.png">
-  <meta name="theme-color" content="#1e3a8a">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-
+  <title>Permohonan Surat - SMAN Jenggawah</title>
+  <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/smanjenggawah/e-surat/main/icon.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <script src="./config.js"></script>
   <style>
-    * { box-sizing: border-box; }
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100vh;
-      height: 100dvh;
-      overflow: hidden;
-      background-color: #f1f5f9;
-      color: #0f172a;
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    }
-
-    #appFrame {
-      width: 100%;
-      height: 100%;
-      border: none;
-      display: block;
-      background: #f1f5f9;
-    }
-
-    /* Layar Muat Awal */
-    #loadingOverlay {
-      position: fixed;
-      inset: 0;
-      background: linear-gradient(160deg, #172554 0%, #1e3a8a 55%, #0f172a 100%);
-      color: #ffffff;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      text-align: center;
-      z-index: 9990;
-      transition: opacity 0.3s ease;
-    }
-    #loadingOverlay.fade-out {
-      opacity: 0;
-      pointer-events: none;
-    }
-    .logo-box {
-      width: 78px;
-      height: 78px;
-      background: #ffffff;
-      border-radius: 18px;
-      padding: 8px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 14px;
-    }
-    .logo-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-    }
-    .loading-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-      letter-spacing: 0.4px;
-      margin: 0 0 4px;
-    }
-    .loading-sub {
-      font-size: 0.8rem;
-      color: #bfdbfe;
-      margin: 0 0 20px;
-    }
-    .spinner {
-      width: 34px;
-      height: 34px;
-      border: 4px solid rgba(255, 255, 255, 0.25);
-      border-top-color: #fbbf24;
-      border-radius: 50%;
-      animation: spin 0.85s linear infinite;
-      margin-bottom: 16px;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    /* Fallback jika browser HP memblokir iframe lintas domain / konflik multi-akun Google */
-    #slowFallbackBox {
-      display: none;
-      max-width: 360px;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      border-radius: 14px;
-      padding: 14px 16px;
-      margin-top: 8px;
-    }
-    #slowFallbackBox p {
-      margin: 0 0 10px;
-      font-size: 0.78rem;
-      line-height: 1.45;
-      color: #e2e8f0;
-    }
-    .btn-direct {
-      display: inline-block;
-      background: #f59e0b;
-      color: #0f172a;
-      text-decoration: none;
-      font-weight: 700;
-      font-size: 0.82rem;
-      padding: 9px 16px;
-      border-radius: 10px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-    }
-    .btn-direct:hover { background: #fbbf24; }
-
-    /* Kartu Error Konfigurasi */
-    #configErrorBox {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: #f1f5f9;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 9999;
-    }
-    .err-card {
-      max-width: 480px;
-      width: 100%;
-      background: #ffffff;
-      border: 1px solid #fecaca;
-      border-radius: 16px;
-      padding: 22px;
-      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
-      text-align: center;
-    }
-    .err-card h2 { margin: 0 0 8px; font-size: 1rem; color: #991b1b; }
-    .err-card p { margin: 0; font-size: 0.84rem; line-height: 1.5; color: #334155; }
-    .err-card code { background: #f1f5f9; padding: 2px 6px; border-radius: 5px; font-size: 0.78rem; }
-
-    /* Banner Install PWA */
-    #installBanner {
-      display: none;
-      position: fixed;
-      bottom: 14px;
-      right: 14px;
-      left: 14px;
-      max-width: 390px;
-      margin-left: auto;
-      background: #1e3a8a;
-      color: #ffffff;
-      padding: 12px 15px;
-      border-radius: 12px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.28);
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      z-index: 9995;
-    }
-    #installBanner .info { font-size: 0.82rem; line-height: 1.35; }
-    #installBanner .actions { display: flex; gap: 6px; flex-shrink: 0; }
-    #btnInstallApp {
-      background: #f59e0b;
-      color: #0f172a;
-      border: none;
-      padding: 7px 14px;
-      border-radius: 8px;
-      font-weight: 700;
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
-    #btnCloseInstall {
-      background: transparent;
-      color: #cbd5e1;
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
-
-    /* Tombol kecil darurat jika iframe terblokir cookie di browser tertentu */
-    #floatingDirectLink {
-      display: none;
-      position: fixed;
-      bottom: 10px;
-      left: 10px;
-      background: rgba(15, 23, 42, 0.78);
-      color: #ffffff;
-      text-decoration: none;
-      font-size: 0.72rem;
-      padding: 6px 10px;
-      border-radius: 999px;
-      z-index: 9980;
-      backdrop-filter: blur(4px);
-    }
-    #floatingDirectLink:hover { background: #1e3a8a; }
-    @media print {
-      #installBanner, #floatingDirectLink, #loadingOverlay { display: none !important; }
-    }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: #f1f5f9; }
   </style>
 </head>
-<body>
+<body class="min-h-screen text-slate-800 flex flex-col">
 
-  <!-- LAYAR LOADING AWAL -->
-  <div id="loadingOverlay">
-    <div class="logo-box">
-      <img
-        src="icon.png"
-        onerror="this.onerror=null; this.src='https://raw.githubusercontent.com/smanjenggawah/e-surat/main/icon.png';"
-        alt="Logo SMAN Jenggawah">
+  <!-- Header -->
+  <header class="bg-blue-900 text-white shadow-md">
+    <div class="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-lg">
+          <i class="fa-solid fa-envelope-open-text"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-base sm:text-lg leading-tight">Layanan Permohonan Surat</h1>
+          <p id="headerSchoolInfo" class="text-xs text-blue-200">SMA Negeri Jenggawah &bull; Tata Usaha</p>
+        </div>
+      </div>
+      <span id="badgeTahun" class="hidden sm:inline-block text-[11px] bg-blue-800 border border-blue-700 px-2.5 py-1 rounded-full text-blue-100">
+        TP 2026/2027
+      </span>
     </div>
-    <h1 class="loading-title">PERMOHONAN SURAT ONLINE</h1>
-    <p class="loading-sub">Tata Usaha SMA Negeri Jenggawah</p>
-    <div class="spinner"></div>
-    <div id="slowFallbackBox">
-      <p>Formulir membutuhkan waktu lebih lama di browser Anda. Klik tombol di bawah untuk membuka formulir secara langsung:</p>
-      <a id="directOpenBtn" class="btn-direct" href="#" target="_top" rel="noopener">Buka Formulir Langsung</a>
-    </div>
-  </div>
+  </header>
 
-  <!-- PERINGATAN KONFIGURASI URL -->
-  <div id="configErrorBox">
-    <div class="err-card">
-      <h2>Konfigurasi URL Apps Script Belum Diisi</h2>
-      <p>
-        Buka file <code>permohonan.html</code> di repository GitHub, lalu ganti
-        <code>PASTE_URL_EXEC_ESURAT_ANDA</code> dengan URL produksi Google Apps Script Anda yang berakhiran <code>/exec</code>
-        (jangan diisi URL <code>smanegerijenggawah.sch.id</code>).
-      </p>
-    </div>
-  </div>
+  <!-- Konten Utama -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-6">
 
-  <!-- IFRAME UTAMA FORMULIR PERMOHONAN -->
-  <iframe
-    id="appFrame"
-    title="Formulir Permohonan Surat Online SMAN Jenggawah"
-    allow="fullscreen; clipboard-write"
-    referrerpolicy="no-referrer-when-downgrade"
-    allowfullscreen>
-  </iframe>
-
-  <!-- LINK DARURAT JIKA LAYAR BLANK KARENA BLOKIR COOKIE HP -->
-  <a id="floatingDirectLink" href="#" target="_top" rel="noopener">Tampilan bermasalah? Buka langsung</a>
-
-  <!-- BANNER INSTAL PWA -->
-  <div id="installBanner">
-    <div class="info">
-      <strong>Pasang Layanan Surat SMANJ</strong><br>
-      Ajukan surat lebih cepat dari layar utama HP.
+    <!-- Navigasi 2 Tab -->
+    <div class="grid grid-cols-2 gap-2 bg-white p-1.5 rounded-xl shadow-sm border border-slate-200 mb-5">
+      <button type="button" id="tabBtnAjukan" onclick="switchPublicTab('ajukan')"
+        class="py-2.5 px-3 rounded-lg text-sm font-semibold bg-blue-900 text-white transition">
+        <i class="fa-solid fa-file-pen mr-1.5"></i>Ajukan Surat
+      </button>
+      <button type="button" id="tabBtnCek" onclick="switchPublicTab('cek')"
+        class="py-2.5 px-3 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+        <i class="fa-solid fa-magnifying-glass mr-1.5"></i>Cek Status Tiket
+      </button>
     </div>
-    <div class="actions">
-      <button id="btnInstallApp" type="button">Instal</button>
-      <button id="btnCloseInstall" type="button" aria-label="Tutup">✕</button>
-    </div>
-  </div>
+
+    <!-- Alert Global -->
+    <div id="globalAlert" class="hidden mb-4 p-3.5 rounded-xl border text-sm"></div>
+
+    <!-- ==================== TAB 1: AJUKAN PERMOHONAN ==================== -->
+    <section id="panelAjukan">
+      <!-- Loader Awal -->
+      <div id="initLoader" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-8 text-center">
+        <i class="fa-solid fa-spinner fa-spin text-2xl text-blue-700 mb-2"></i>
+        <p class="text-sm text-slate-600">Memuat daftar jenis surat dari server...</p>
+      </div>
+
+      <!-- Formulir Permohonan -->
+      <form id="formPermohonan" onsubmit="handleSubmitPermohonan(event)"
+        class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-5">
+
+        <!-- Honeypot anti-bot -->
+        <div class="hidden" aria-hidden="true">
+          <label for="websiteUrl">Website</label>
+          <input type="text" id="websiteUrl" name="websiteUrl" tabindex="-1" autocomplete="off">
+        </div>
+
+        <!-- Langkah 1: Kategori & Jenis Surat -->
+        <div class="space-y-4">
+          <div class="flex items-center gap-2 border-b border-slate-100 pb-2">
+            <span class="w-6 h-6 rounded-full bg-blue-100 text-blue-800 text-xs font-bold flex items-center justify-center">1</span>
+            <h2 class="font-bold text-slate-800 text-sm sm:text-base">Kategori Pemohon &amp; Jenis Surat</h2>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="kategoriPemohon" class="block text-xs font-semibold text-slate-700 mb-1">
+                Kategori Pemohon <span class="text-red-500">*</span>
+              </label>
+              <select id="kategoriPemohon" required onchange="onKategoriChange()"
+                class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                <option value="">-- Pilih Kategori --</option>
+                <option value="MURID">Murid / Orang Tua Murid</option>
+                <option value="GURU">Guru / Tenaga Kependidikan</option>
+                <option value="ALUMNI">Alumni</option>
+                <option value="MAHASISWA">Mahasiswa / Peneliti</option>
+                <option value="LAINNYA">Lainnya / Masyarakat Umum</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="kodeTemplate" class="block text-xs font-semibold text-slate-700 mb-1">
+                Jenis Surat <span class="text-red-500">*</span>
+              </label>
+              <select id="kodeTemplate" required disabled onchange="onTemplatePublicChange()"
+                class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white disabled:bg-slate-100 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+                <option value="">Pilih kategori terlebih dahulu</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Langkah 2: Identitas Pemohon -->
+        <div class="space-y-4">
+          <div class="flex items-center gap-2 border-b border-slate-100 pb-2">
+            <span class="w-6 h-6 rounded-full bg-blue-100 text-blue-800 text-xs font-bold flex items-center justify-center">2</span>
+            <h2 class="font-bold text-slate-800 text-sm sm:text-base">Identitas Pemohon</h2>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="namaPemohon" class="block text-xs font-semibold text-slate-700 mb-1">
+                Nama Lengkap Pemohon <span class="text-red-500">*</span>
+              </label>
+              <input type="text" id="namaPemohon" required maxlength="150" placeholder="Nama lengkap sesuai identitas"
+                class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+            </div>
+
+            <div>
+              <label for="noWa" class="block text-xs font-semibold text-slate-700 mb-1">
+                Nomor WhatsApp Aktif <span class="text-red-500">*</span>
+              </label>
+              <input type="tel" id="noWa" required maxlength="20" placeholder="Contoh: 081234567890"
+                class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+              <p class="text-[11px] text-slate-500 mt-1">Digunakan TU untuk konfirmasi dan pengecekan status tiket.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Langkah 3: Data Khusus Surat (Dinamis) -->
+        <div id="dynamicFieldsWrap" class="hidden space-y-4">
+          <div class="flex items-center gap-2 border-b border-slate-100 pb-2">
+            <span class="w-6 h-6 rounded-full bg-blue-100 text-blue-800 text-xs font-bold flex items-center justify-center">3</span>
+            <h2 class="font-bold text-slate-800 text-sm sm:text-base">Rincian Data Surat</h2>
+          </div>
+          <div id="dynamicFieldsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+        </div>
+
+        <!-- Langkah 4: Lampiran & Catatan -->
+        <div class="space-y-4">
+          <div class="flex items-center gap-2 border-b border-slate-100 pb-2">
+            <span class="w-6 h-6 rounded-full bg-blue-100 text-blue-800 text-xs font-bold flex items-center justify-center">4</span>
+            <h2 class="font-bold text-slate-800 text-sm sm:text-base">Berkas Pendukung &amp; Catatan (Opsional)</h2>
+          </div>
+
+          <div>
+            <label for="fileLampiran" class="block text-xs font-semibold text-slate-700 mb-1">
+              Unggah Berkas Pendukung (<span id="lblUploadRule">PDF/JPG/PNG, maks 2 berkas, maks 3 MB/berkas</span>)
+            </label>
+            <input type="file" id="fileLampiran" accept=".pdf,image/jpeg,image/png" multiple onchange="handleFilePick(event)"
+              class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-800 hover:file:bg-blue-100 border border-slate-300 rounded-xl p-1.5">
+            <div id="filePreviewList" class="mt-2 space-y-1.5"></div>
+          </div>
+
+          <div>
+            <label for="catatanPemohon" class="block text-xs font-semibold text-slate-700 mb-1">
+              Catatan Tambahan untuk Tata Usaha
+            </label>
+            <textarea id="catatanPemohon" rows="3" maxlength="800" placeholder="Contoh: Dibutuhkan untuk pendaftaran lomba/beasiswa hari Jumat."
+              class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"></textarea>
+          </div>
+        </div>
+
+        <!-- Tombol Kirim -->
+        <div class="pt-2">
+          <button type="submit" id="btnSubmitPermohonan"
+            class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-3 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-paper-plane"></i>
+            <span>Kirim Permohonan Surat</span>
+          </button>
+        </div>
+      </form>
+
+      <!-- Kartu Bukti Tiket Sukses -->
+      <div id="ticketSuccessCard" class="hidden bg-white rounded-2xl shadow-sm border border-emerald-200 p-6 text-center space-y-4">
+        <div class="w-14 h-14 mx-auto rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl">
+          <i class="fa-solid fa-circle-check"></i>
+        </div>
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Permohonan Berhasil Dikirim!</h2>
+          <p class="text-xs text-slate-600 mt-1">Simpan Nomor Tiket berikut untuk memantau status layanan Tata Usaha.</p>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 inline-block min-w-[240px]">
+          <div class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Nomor Tiket Anda</div>
+          <div id="resTicketId" class="font-mono text-2xl font-extrabold text-blue-900 mt-1">-</div>
+          <div id="resTicketMeta" class="text-xs text-slate-500 mt-1"></div>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+          <button type="button" onclick="copyResTicket()"
+            class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs px-4 py-2.5 rounded-xl">
+            <i class="fa-regular fa-copy mr-1.5"></i>Salin Nomor Tiket
+          </button>
+          <a id="resWaTuBtn" href="#" target="_blank" rel="noopener noreferrer"
+            class="hidden bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs px-4 py-2.5 rounded-xl">
+            <i class="fa-brands fa-whatsapp mr-1.5"></i>Konfirmasi ke WA TU
+          </a>
+          <button type="button" onclick="resetFormPermohonan()"
+            class="bg-blue-900 hover:bg-blue-800 text-white font-semibold text-xs px-4 py-2.5 rounded-xl">
+            <i class="fa-solid fa-plus mr-1.5"></i>Ajukan Surat Lain
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: CEK STATUS TIKET ==================== -->
+    <section id="panelCek" class="hidden space-y-4">
+      <form onsubmit="handleCekStatus(event)" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
+        <div>
+          <h2 class="font-bold text-slate-800 text-base">Lacak Status Permohonan Surat</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Masukkan Nomor Tiket dan Nomor WhatsApp yang digunakan saat pengajuan.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="cekTicketId" class="block text-xs font-semibold text-slate-700 mb-1">Nomor Tiket</label>
+            <input type="text" id="cekTicketId" required placeholder="Contoh: REQ-20261228-001"
+              class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-mono uppercase focus:ring-2 focus:ring-blue-500 outline-none">
+          </div>
+          <div>
+            <label for="cekNoWa" class="block text-xs font-semibold text-slate-700 mb-1">Nomor WhatsApp</label>
+            <input type="tel" id="cekNoWa" required placeholder="Contoh: 081234567890"
+              class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+          </div>
+        </div>
+
+        <button type="submit" id="btnCekStatus"
+          class="w-full sm:w-auto bg-blue-900 hover:bg-blue-800 text-white font-bold text-sm px-5 py-2.5 rounded-xl">
+          <i class="fa-solid fa-magnifying-glass mr-1.5"></i>Cek Status
+        </button>
+      </form>
+
+      <div id="cekStatusResult" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3"></div>
+    </section>
+  </main>
+
+  <footer class="text-center text-xs text-slate-500 py-5">
+    &copy; SMA Negeri Jenggawah &bull; Layanan Persuratan Digital
+  </footer>
 
   <script>
-    // WAJIB diisi URL produksi Google Apps Script Anda yang berakhiran /exec (TANPA ?page=permohonan)
-    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzMQ1E5YpXkGO8M01er0v7LZGpNG-R7AZ9mwITAlyFD403R8C6g67z8MKnYhnsSplvCOg/exec";
+    let PUBLIC_CFG = { templates: [], maxFiles: 2, maxFileMb: 3 };
+    let SELECTED_FILES = [];
+    let LAST_TICKET_ID = '';
 
-    const frame = document.getElementById("appFrame");
-    const overlay = document.getElementById("loadingOverlay");
-    const slowBox = document.getElementById("slowFallbackBox");
-    const directBtn = document.getElementById("directOpenBtn");
-    const floatLink = document.getElementById("floatingDirectLink");
-    const configErr = document.getElementById("configErrorBox");
-
-    function buildPermohonanUrl(baseUrl) {
-      const clean = String(baseUrl || "").trim();
-      if (!clean) return "";
-      const sep = clean.indexOf("?") === -1 ? "?" : "&";
-      return clean + sep + "page=permohonan";
+    function escHtml(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
-    const isInvalidUrl = !WEB_APP_URL ||
-      WEB_APP_URL.indexOf("PASTE_") !== -1 ||
-      WEB_APP_URL.indexOf("smanegerijenggawah.sch.id") !== -1 ||
-      WEB_APP_URL.indexOf("github.io") !== -1;
+    function showAlert(msg, type) {
+      const box = document.getElementById('globalAlert');
+      if (!msg) { box.classList.add('hidden'); return; }
+      box.className = 'mb-4 p-3.5 rounded-xl border text-sm ' + (
+        type === 'error'
+          ? 'bg-red-50 border-red-200 text-red-800'
+          : 'bg-blue-50 border-blue-200 text-blue-800'
+      );
+      box.innerText = msg;
+      box.classList.remove('hidden');
+    }
 
-    if (isInvalidUrl) {
-      overlay.style.display = "none";
-      configErr.style.display = "flex";
-    } else {
-      const targetUrl = buildPermohonanUrl(WEB_APP_URL);
-      directBtn.href = targetUrl;
-      floatLink.href = targetUrl;
+    function switchPublicTab(tab) {
+      showAlert('');
+      const isAjukan = tab === 'ajukan';
+      document.getElementById('panelAjukan').classList.toggle('hidden', !isAjukan);
+      document.getElementById('panelCek').classList.toggle('hidden', isAjukan);
 
-      let loaded = false;
-      const slowTimer = setTimeout(function() {
-        if (!loaded) {
-          slowBox.style.display = "block";
+      const b1 = document.getElementById('tabBtnAjukan');
+      const b2 = document.getElementById('tabBtnCek');
+      b1.className = 'py-2.5 px-3 rounded-lg text-sm font-semibold transition ' + (isAjukan ? 'bg-blue-900 text-white' : 'text-slate-600 hover:bg-slate-100');
+      b2.className = 'py-2.5 px-3 rounded-lg text-sm font-semibold transition ' + (!isAjukan ? 'bg-blue-900 text-white' : 'text-slate-600 hover:bg-slate-100');
+    }
+
+    function loadPublicConfig() {
+      showAlert('');
+      window.esuratCallApi('getPublicPermohonanConfig', {})
+        .then(function (cfg) {
+          PUBLIC_CFG = cfg || { templates: [], maxFiles: 2, maxFileMb: 3 };
+          if (cfg.sekolah) {
+            document.getElementById('headerSchoolInfo').innerText = cfg.sekolah + ' • Layanan Tata Usaha';
+          }
+          if (cfg.tahunPelajaran) {
+            document.getElementById('badgeTahun').innerText = 'TP ' + cfg.tahunPelajaran;
+          }
+          document.getElementById('lblUploadRule').innerText =
+            'PDF/JPG/PNG, maks ' + (cfg.maxFiles || 2) + ' berkas, maks ' + (cfg.maxFileMb || 3) + ' MB/berkas';
+
+          document.getElementById('initLoader').classList.add('hidden');
+          document.getElementById('formPermohonan').classList.remove('hidden');
+        })
+        .catch(function (err) {
+          document.getElementById('initLoader').classList.add('hidden');
+          showAlert('Gagal memuat layanan permohonan: ' + (err.message || err), 'error');
+        });
+    }
+
+    function onKategoriChange() {
+      const kat = document.getElementById('kategoriPemohon').value;
+      const sel = document.getElementById('kodeTemplate');
+      document.getElementById('dynamicFieldsWrap').classList.add('hidden');
+      document.getElementById('dynamicFieldsContainer').innerHTML = '';
+
+      if (!kat) {
+        sel.disabled = true;
+        sel.innerHTML = '<option value="">Pilih kategori terlebih dahulu</option>';
+        return;
+      }
+
+      const matched = (PUBLIC_CFG.templates || []).filter(function (t) {
+        return !t.kategoriList || t.kategoriList.length === 0 || t.kategoriList.indexOf(kat) !== -1;
+      });
+
+      let opts = '<option value="">-- Pilih Jenis Surat --</option>';
+      matched.forEach(function (t) {
+        opts += '<option value="' + escHtml(t.kode) + '">' + escHtml(t.nama) + '</option>';
+      });
+      opts += '<option value="LAINNYA">Lainnya / Keperluan Khusus</option>';
+
+      sel.innerHTML = opts;
+      sel.disabled = false;
+    }
+
+    function parseFieldsRaw(raw) {
+      if (!raw) return [];
+      return String(raw).split(';').map(function (part) {
+        const idx = part.indexOf('|');
+        const key = (idx === -1 ? part : part.slice(0, idx)).trim();
+        const spec = (idx === -1 ? 'text' : part.slice(idx + 1)).trim();
+        return key ? { key: key, spec: spec } : null;
+      }).filter(Boolean);
+    }
+
+    function renderFieldControl(f) {
+      const label = f.label || f.key.replace(/_/g, ' ');
+      const reqAttr = f.required ? 'required' : '';
+      const reqMark = f.required ? ' <span class="text-red-500">*</span>' : '';
+      const isWide = f.spec === 'textarea' || f.wide;
+      const wrapCls = isWide ? 'sm:col-span-2' : '';
+
+      let inputHtml = '';
+      if (f.spec.indexOf('select:') === 0) {
+        const items = f.spec.slice(7).split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+        inputHtml = '<select data-field-key="' + escHtml(f.key) + '" ' + reqAttr +
+          ' class="dyn-field w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white focus:ring-2 focus:ring-blue-500 outline-none">' +
+          items.map(function (it) { return '<option value="' + escHtml(it) + '">' + escHtml(it) + '</option>'; }).join('') +
+          '</select>';
+      } else if (f.spec === 'textarea') {
+        inputHtml = '<textarea data-field-key="' + escHtml(f.key) + '" rows="3" ' + reqAttr +
+          ' placeholder="' + escHtml(f.placeholder || '') + '"' +
+          ' class="dyn-field w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"></textarea>';
+      } else {
+        inputHtml = '<input type="text" data-field-key="' + escHtml(f.key) + '" ' + reqAttr +
+          ' placeholder="' + escHtml(f.placeholder || '') + '"' +
+          ' class="dyn-field w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none">';
+      }
+
+      return '<div class="' + wrapCls + '">' +
+        '<label class="block text-xs font-semibold text-slate-700 mb-1">' + escHtml(label) + reqMark + '</label>' +
+        inputHtml +
+      '</div>';
+    }
+
+    function onTemplatePublicChange() {
+      const kode = document.getElementById('kodeTemplate').value;
+      const wrap = document.getElementById('dynamicFieldsWrap');
+      const box = document.getElementById('dynamicFieldsContainer');
+
+      if (!kode) {
+        wrap.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+
+      const fields = [];
+      if (kode === 'LAINNYA') {
+        fields.push({ key: 'Jenis_Surat_Diminta', label: 'Nama / Jenis Surat yang Diminta', spec: 'text', required: true, wide: true, placeholder: 'Contoh: Surat Keterangan Pengganti Ijazah Rusak' });
+        fields.push({ key: 'Uraian_Keperluan', label: 'Uraian Keperluan & Data yang Perlu Dicantumkan', spec: 'textarea', required: true, placeholder: 'Tuliskan informasi penting yang harus tercantum pada surat' });
+      } else {
+        const tpl = (PUBLIC_CFG.templates || []).find(function (t) { return t.kode === kode; });
+        if (tpl) {
+          if (tpl.sumberMaster === 'MURID' || tpl.sumberMaster === 'MURID_MULTI') {
+            fields.push({ key: 'Nama_Siswa', label: 'Nama Lengkap Murid', spec: 'text', required: true, placeholder: 'Nama murid sesuai rapor/dapodik' });
+            fields.push({ key: 'NIS_NISN', label: 'NIS / NISN', spec: 'text', required: true, placeholder: 'Nomor NIS atau NISN murid' });
+            fields.push({ key: 'Kelas', label: 'Kelas Saat Ini', spec: 'text', required: true, placeholder: 'Contoh: XI-3' });
+          } else if (tpl.sumberMaster === 'PEGAWAI_MULTI') {
+            fields.push({ key: 'Daftar_Pegawai', label: 'Nama / NIP Guru & Tendik yang Ditugaskan', spec: 'textarea', required: true, placeholder: 'Tuliskan satu atau lebih nama guru/tendik beserta NIP jika ada' });
+          }
+
+          parseFieldsRaw(tpl.fieldsRaw).forEach(function (pf) {
+            if (!fields.some(function (x) { return x.key === pf.key; })) {
+              fields.push({ key: pf.key, spec: pf.spec, required: false });
+            }
+          });
         }
-      }, 6000);
+      }
 
-      frame.addEventListener("load", function() {
-        loaded = true;
-        clearTimeout(slowTimer);
-        overlay.classList.add("fade-out");
-        setTimeout(function() {
-          overlay.style.display = "none";
-        }, 320);
-      });
-
-      // Tampilkan link kecil setelah 9 detik sebagai bantuan jika iframe terblokir cookie di perangkat pemohon
-      setTimeout(function() {
-        floatLink.style.display = "inline-block";
-      }, 9000);
-
-      frame.src = targetUrl;
+      if (fields.length === 0) {
+        wrap.classList.add('hidden');
+        box.innerHTML = '';
+      } else {
+        box.innerHTML = fields.map(renderFieldControl).join('');
+        wrap.classList.remove('hidden');
+      }
     }
 
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", function() {
-        navigator.serviceWorker.register("./sw.js").catch(function() {});
+    function handleFilePick(e) {
+      const files = Array.from(e.target.files || []);
+      const maxFiles = PUBLIC_CFG.maxFiles || 2;
+      const maxBytes = (PUBLIC_CFG.maxFileMb || 3) * 1024 * 1024;
+      const allowed = ['application/pdf', 'image/jpeg', 'image/png'];
+
+      for (let i = 0; i < files.length; i++) {
+        const f = files[i];
+        if (SELECTED_FILES.length >= maxFiles) {
+          alert('Maksimal ' + maxFiles + ' berkas yang dapat dilampirkan.');
+          break;
+        }
+        if (allowed.indexOf(f.type) === -1) {
+          alert('Berkas "' + f.name + '" ditolak. Hanya PDF, JPG, atau PNG.');
+          continue;
+        }
+        if (f.size > maxBytes) {
+          alert('Berkas "' + f.name + '" melebihi batas ' + (PUBLIC_CFG.maxFileMb || 3) + ' MB.');
+          continue;
+        }
+        SELECTED_FILES.push(f);
+      }
+
+      e.target.value = '';
+      renderFilePreview();
+    }
+
+    function removePickedFile(idx) {
+      SELECTED_FILES.splice(idx, 1);
+      renderFilePreview();
+    }
+
+    function renderFilePreview() {
+      const list = document.getElementById('filePreviewList');
+      if (SELECTED_FILES.length === 0) { list.innerHTML = ''; return; }
+      list.innerHTML = SELECTED_FILES.map(function (f, idx) {
+        const kb = Math.max(1, Math.round(f.size / 1024));
+        return '<div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs">' +
+          '<span class="truncate mr-2"><i class="fa-solid fa-paperclip text-blue-700 mr-1.5"></i>' + escHtml(f.name) + ' (' + kb + ' KB)</span>' +
+          '<button type="button" onclick="removePickedFile(' + idx + ')" class="text-red-600 hover:text-red-800 font-semibold">Hapus</button>' +
+        '</div>';
+      }).join('');
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise(function (resolve, reject) {
+        const reader = new FileReader();
+        reader.onload = function () {
+          resolve({ name: file.name, mimeType: file.type, dataUrl: reader.result });
+        };
+        reader.onerror = function () { reject(new Error('Gagal membaca berkas ' + file.name)); };
+        reader.readAsDataURL(file);
       });
     }
 
-    let deferredPrompt = null;
-    const banner = document.getElementById("installBanner");
-    window.addEventListener("beforeinstallprompt", function(e) {
+    function handleSubmitPermohonan(e) {
       e.preventDefault();
-      deferredPrompt = e;
-      banner.style.display = "flex";
-    });
-    document.getElementById("btnInstallApp").addEventListener("click", async function() {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      const outcome = await deferredPrompt.userChoice;
-      if (outcome && outcome.outcome === "accepted") banner.style.display = "none";
-      deferredPrompt = null;
-    });
-    document.getElementById("btnCloseInstall").addEventListener("click", function() {
-      banner.style.display = "none";
-    });
-    window.addEventListener("appinstalled", function() {
-      banner.style.display = "none";
-    });
+      showAlert('');
+
+      const btn = document.getElementById('btnSubmitPermohonan');
+      const fieldValues = {};
+      document.querySelectorAll('.dyn-field').forEach(function (el) {
+        const k = el.getAttribute('data-field-key');
+        if (k) fieldValues[k] = el.value.trim();
+      });
+
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Mengirim permohonan...</span>';
+
+      Promise.all(SELECTED_FILES.map(readFileAsDataUrl))
+        .then(function (attachments) {
+          const payload = {
+            websiteUrl: document.getElementById('websiteUrl').value,
+            kategori: document.getElementById('kategoriPemohon').value,
+            kodeTemplate: document.getElementById('kodeTemplate').value,
+            namaPemohon: document.getElementById('namaPemohon').value.trim(),
+            noWa: document.getElementById('noWa').value.trim(),
+            catatanPemohon: document.getElementById('catatanPemohon').value.trim(),
+            fieldValues: fieldValues,
+            attachments: attachments
+          };
+          return window.esuratCallApi('submitPermohonanPublik', { payload: payload });
+        })
+        .then(function (res) {
+          LAST_TICKET_ID = res.ticketId || '';
+          document.getElementById('resTicketId').innerText = LAST_TICKET_ID;
+          document.getElementById('resTicketMeta').innerText =
+            'Diajukan: ' + (res.timestamp || '-') +
+            (res.uploadedCount ? (' • ' + res.uploadedCount + ' lampiran tersimpan') : '');
+
+          const waBtn = document.getElementById('resWaTuBtn');
+          if (res.waTuUrl) {
+            waBtn.href = res.waTuUrl;
+            waBtn.classList.remove('hidden');
+            waBtn.classList.add('inline-block');
+          } else {
+            waBtn.classList.add('hidden');
+            waBtn.classList.remove('inline-block');
+          }
+
+          document.getElementById('formPermohonan').classList.add('hidden');
+          document.getElementById('ticketSuccessCard').classList.remove('hidden');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        })
+        .catch(function (err) {
+          showAlert(err.message || String(err), 'error');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        })
+        .finally(function () {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i><span>Kirim Permohonan Surat</span>';
+        });
+    }
+
+    function copyResTicket() {
+      if (!LAST_TICKET_ID) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(LAST_TICKET_ID)
+          .then(function () { alert('Nomor tiket disalin: ' + LAST_TICKET_ID); })
+          .catch(function () { prompt('Salin nomor tiket berikut:', LAST_TICKET_ID); });
+      } else {
+        prompt('Salin nomor tiket berikut:', LAST_TICKET_ID);
+      }
+    }
+
+    function resetFormPermohonan() {
+      document.getElementById('formPermohonan').reset();
+      SELECTED_FILES = [];
+      renderFilePreview();
+      onKategoriChange();
+      document.getElementById('ticketSuccessCard').classList.add('hidden');
+      document.getElementById('formPermohonan').classList.remove('hidden');
+    }
+
+    function statusBadgeClass(st) {
+      if (st === 'SELESAI') return 'bg-emerald-100 text-emerald-800';
+      if (st === 'DIPROSES') return 'bg-amber-100 text-amber-800';
+      if (st === 'DITOLAK') return 'bg-red-100 text-red-800';
+      return 'bg-blue-100 text-blue-800';
+    }
+
+    function handleCekStatus(e) {
+      e.preventDefault();
+      showAlert('');
+      const box = document.getElementById('cekStatusResult');
+      const btn = document.getElementById('btnCekStatus');
+      box.classList.add('hidden');
+
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i>Mencari...';
+
+      window.esuratCallApi('cekStatusPermohonan', {
+        ticketId: document.getElementById('cekTicketId').value.trim(),
+        noWa: document.getElementById('cekNoWa').value.trim()
+      })
+        .then(function (res) {
+          box.innerHTML =
+            '<div class="flex items-center justify-between flex-wrap gap-2 border-b border-slate-100 pb-3">' +
+              '<div>' +
+                '<div class="text-xs text-slate-500">Nomor Tiket</div>' +
+                '<div class="font-mono font-bold text-blue-900 text-lg">' + escHtml(res.ticketId) + '</div>' +
+              '</div>' +
+              '<span class="text-xs font-bold px-3 py-1 rounded-full ' + statusBadgeClass(res.status) + '">' + escHtml(res.status) + '</span>' +
+            '</div>' +
+            '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">' +
+              '<div><span class="text-slate-500 text-xs block">Pemohon</span><b>' + escHtml(res.namaPemohon) + '</b> (' + escHtml(res.kategori) + ')</div>' +
+              '<div><span class="text-slate-500 text-xs block">Jenis Surat</span><b>' + escHtml(res.namaJenis) + '</b></div>' +
+              '<div><span class="text-slate-500 text-xs block">Waktu Diajukan</span>' + escHtml(res.timestamp) + '</div>' +
+              '<div><span class="text-slate-500 text-xs block">Update Terakhir</span>' + escHtml(res.waktuUpdate) + '</div>' +
+            '</div>' +
+            (res.idSuratKeluar
+              ? '<div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-900"><b>Nomor / Ref Surat Terbit:</b> <span class="font-mono">' + escHtml(res.idSuratKeluar) + '</span></div>'
+              : '') +
+            (res.catatanAdmin
+              ? '<div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-700"><b>Catatan Tata Usaha:</b><div class="mt-1 whitespace-pre-line">' + escHtml(res.catatanAdmin) + '</div></div>'
+              : '');
+          box.classList.remove('hidden');
+        })
+        .catch(function (err) {
+          showAlert(err.message || String(err), 'error');
+        })
+        .finally(function () {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-magnifying-glass mr-1.5"></i>Cek Status';
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', loadPublicConfig);
   </script>
 </body>
 </html>
